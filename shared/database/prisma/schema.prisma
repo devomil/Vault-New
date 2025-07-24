@@ -24,6 +24,19 @@ model Tenant {
   products            Product[]
   users               User[]
   vendors             Vendor[]
+  // Eco8.co specific fields
+  vendorProductMappings VendorProductMapping[]
+  automationSchedules   AutomationSchedule[]
+  purchasingAIDecisions PurchasingAIDecision[]
+  marketplaceProductAnalysis MarketplaceProductAnalysis[]
+  purchasingAIFeedback PurchasingAIFeedback[]
+  purchasingAIConfig   PurchasingAIConfig[]
+  vendorSyncSessions   VendorSyncSession[]
+  automatedListingJobs AutomatedListingJob[]
+  inventoryAlerts      InventoryAlert[]
+  priceProtectionRules PriceProtectionRule[]
+  marketplaceMonitoring MarketplaceMonitoring[]
+  newProductDiscovery  NewProductDiscovery[]
 
   @@map("tenants")
 }
@@ -61,9 +74,21 @@ model Product {
   listings    MarketplaceListing[]
   variants    ProductVariant[]
   tenant      Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Eco8.co specific fields
+  upc         String?              // Universal Product Code
+  manufacturerPartNumber String?   // MPN
+  msrp        Decimal?             // Manufacturer Suggested Retail Price
+  mapPrice    Decimal?             // Minimum Advertised Price
+  weight      Decimal?             // Product weight
+  dimensions  Json?                // Product dimensions
+  vendorProductMappings VendorProductMapping[]
+  marketplaceProductAnalysis MarketplaceProductAnalysis[]
+  purchasingAIDecisions PurchasingAIDecision[]
 
   @@unique([tenantId, sku])
   @@index([tenantId, status])
+  @@index([tenantId, upc])
+  @@index([tenantId, manufacturerPartNumber])
   @@map("products")
 }
 
@@ -98,6 +123,9 @@ model Marketplace {
   listings      MarketplaceListing[]
   orders        MarketplaceOrder[]
   tenant        Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Eco8.co specific fields
+  marketplaceProductAnalysis MarketplaceProductAnalysis[]
+  marketplaceMonitoring MarketplaceMonitoring[]
 
   @@unique([tenantId, marketplaceId])
   @@map("marketplaces")
@@ -121,9 +149,21 @@ model MarketplaceListing {
   marketplace   Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
   product       Product     @relation(fields: [productId], references: [id], onDelete: Cascade)
   tenant        Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Eco8.co specific fields
+  discoveryMethod String?   // 'upc_match', 'mpn_match', 'title_similarity', 'brand_verification'
+  opportunityScore Decimal? // 0.00-1.00
+  confidenceScore Decimal?  // 0.00-1.00
+  sellerRank     Int?       // Amazon seller rank
+  salesVelocity  Decimal?   // Units sold per day
+  competitionLevel String?  // 'low', 'medium', 'high'
+  listingRestrictions Json? // Any restrictions or requirements
+  fulfillmentRequirements Json? // FBA, FBM, etc.
+  priceVolatility Decimal?  // Price change percentage
 
   @@unique([marketplaceId, externalId])
   @@index([tenantId, status])
+  @@index([tenantId, opportunityScore])
+  @@index([tenantId, discoveryMethod])
   @@map("marketplace_listings")
 }
 
@@ -163,6 +203,9 @@ model Vendor {
   orders    VendorOrder[]
   products  VendorProduct[]
   tenant    Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  // Eco8.co specific fields
+  vendorProductMappings VendorProductMapping[]
+  vendorSyncSessions   VendorSyncSession[]
 
   @@unique([tenantId, vendorId])
   @@map("vendors")
@@ -271,4 +314,244 @@ model Inventory {
 
   @@index([tenantId, quantity])
   @@map("inventory")
+}
+
+// Eco8.co New Tables
+
+model VendorProductMapping {
+  id                String   @id @default(cuid())
+  tenantId          String
+  productId         String?
+  vendorId          String
+  vendorSku         String?
+  vendorCost        Decimal?
+  vendorPrice       Decimal?
+  vendorQuantity    Int?
+  dropshipFee       Decimal?
+  shippingCost      Decimal?
+  markupPercentage  Decimal?
+  listingPercentage Decimal  @default(100.0)
+  brandRules        Json?
+  categoryRules     Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product           Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  vendor            Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, productId, vendorId])
+  @@index([tenantId, vendorId])
+  @@map("vendor_product_mappings")
+}
+
+model AutomationSchedule {
+  id            String   @id @default(cuid())
+  tenantId      String
+  name          String
+  type          String   // 'vendor_sync', 'marketplace_discovery', 'opportunity_analysis'
+  scheduleType  String   // 'cron', 'interval', 'manual'
+  scheduleConfig Json?
+  dependencies  Json?    // Array of schedule IDs that must complete first
+  enabled       Boolean  @default(true)
+  lastRun       DateTime?
+  nextRun       DateTime?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, type, enabled])
+  @@map("automation_schedules")
+}
+
+model PurchasingAIDecision {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  masterProductId       String?
+  decisionType          String   // 'warehouse_stock', 'dropship', 'hybrid'
+  confidenceScore       Decimal? // 0.00-1.00
+  reasoning             Json?    // Detailed reasoning for decision
+  expectedProfitWarehouse Decimal?
+  expectedProfitDropship Decimal?
+  recommendedQuantity   Int?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  tenant                Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product               Product? @relation(fields: [masterProductId], references: [id], onDelete: Cascade)
+  purchasingAIFeedback  PurchasingAIFeedback[]
+
+  @@index([tenantId, decisionType])
+  @@index([tenantId, confidenceScore])
+  @@map("purchasing_ai_decisions")
+}
+
+model MarketplaceProductAnalysis {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  masterProductId       String?
+  marketplaceId         String
+  marketplaceListingId  String?  // ASIN, Item ID, etc.
+  sellerRank            Int?
+  salesVelocity         Decimal? // Units sold per day
+  competitionLevel      String?  // 'low', 'medium', 'high'
+  listingRestrictions   Json?    // Any restrictions or requirements
+  fulfillmentRequirements Json?  // FBA, FBM, etc.
+  priceVolatility       Decimal? // Price change percentage
+  marketDemandScore     Decimal? // 0.00-1.00
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  tenant                Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product               Product? @relation(fields: [masterProductId], references: [id], onDelete: Cascade)
+  marketplace           Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, masterProductId, marketplaceId])
+  @@index([tenantId, marketplaceId])
+  @@map("marketplace_product_analysis")
+}
+
+model PurchasingAIFeedback {
+  id                String   @id @default(cuid())
+  tenantId          String
+  decisionId        String
+  actualOutcome     String?  // 'profitable', 'break_even', 'loss'
+  actualProfit      Decimal?
+  actualQuantitySold Int?
+  feedbackRating    Int?     // 1-5 stars
+  feedbackNotes     String?
+  createdAt         DateTime @default(now())
+  tenant            Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  decision          PurchasingAIDecision @relation(fields: [decisionId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, decisionId])
+  @@map("purchasing_ai_feedback")
+}
+
+model PurchasingAIConfig {
+  id         String   @id @default(cuid())
+  tenantId   String
+  configType String   // 'thresholds', 'weights', 'rules'
+  configData Json     @default("{}")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, configType])
+  @@map("purchasing_ai_config")
+}
+
+model VendorSyncSession {
+  id          String   @id @default(cuid())
+  tenantId    String
+  vendorId    String
+  sessionType String   // 'catalog', 'inventory', 'pricing', 'full'
+  status      String   // 'running', 'completed', 'failed'
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  recordsProcessed Int @default(0)
+  recordsUpdated   Int @default(0)
+  recordsCreated   Int @default(0)
+  errors      Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  vendor      Vendor   @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, vendorId, status])
+  @@index([tenantId, startedAt])
+  @@map("vendor_sync_sessions")
+}
+
+model AutomatedListingJob {
+  id          String   @id @default(cuid())
+  tenantId    String
+  jobType     String   // 'new_product_discovery', 'opportunity_analysis', 'price_protection'
+  status      String   // 'pending', 'running', 'completed', 'failed'
+  startedAt   DateTime @default(now())
+  completedAt DateTime?
+  productsProcessed Int @default(0)
+  productsListed    Int @default(0)
+  productsUpdated   Int @default(0)
+  errors      Json?
+  results     Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, jobType, status])
+  @@index([tenantId, startedAt])
+  @@map("automated_listing_jobs")
+}
+
+model InventoryAlert {
+  id          String   @id @default(cuid())
+  tenantId    String
+  productId   String?
+  alertType   String   // 'low_stock', 'out_of_stock', 'price_violation', 'competitor_price_change'
+  severity    String   // 'low', 'medium', 'high', 'critical'
+  message     String
+  status      String   // 'active', 'acknowledged', 'resolved'
+  data        Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  resolvedAt  DateTime?
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, alertType, status])
+  @@index([tenantId, severity])
+  @@map("inventory_alerts")
+}
+
+model PriceProtectionRule {
+  id          String   @id @default(cuid())
+  tenantId    String
+  name        String
+  ruleType    String   // 'never_below_cost', 'never_below_map', 'never_above_msrp', 'competitor_match'
+  conditions  Json?
+  actions     Json?
+  enabled     Boolean  @default(true)
+  priority    Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, ruleType, enabled])
+  @@map("price_protection_rules")
+}
+
+model MarketplaceMonitoring {
+  id          String   @id @default(cuid())
+  tenantId    String
+  marketplaceId String
+  monitoringType String // 'price_tracking', 'stock_monitoring', 'competitor_analysis'
+  status      String   // 'active', 'paused', 'error'
+  lastCheck   DateTime?
+  nextCheck   DateTime?
+  config      Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  marketplace Marketplace @relation(fields: [marketplaceId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, marketplaceId, monitoringType])
+  @@map("marketplace_monitoring")
+}
+
+model NewProductDiscovery {
+  id          String   @id @default(cuid())
+  tenantId    String
+  vendorId    String?
+  productSku  String?
+  productName String?
+  discoveryMethod String // 'vendor_catalog', 'marketplace_search', 'competitor_analysis'
+  status      String   // 'discovered', 'analyzed', 'approved', 'rejected', 'listed'
+  opportunityScore Decimal?
+  confidenceScore Decimal?
+  marketplaceMatches Json?
+  vendorData  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([tenantId, opportunityScore])
+  @@map("new_product_discovery")
 }

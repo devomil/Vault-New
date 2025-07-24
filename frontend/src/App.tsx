@@ -14,6 +14,14 @@ import OrdersPage from './pages/orders/OrdersPage';
 import PerformancePage from './pages/performance';
 import SecurityPage from './pages/security';
 import IntegrationTestPage from './pages/integrations/IntegrationTestPage';
+import SourcingRulesPage from './pages/sourcing-rules/SourcingRulesPage';
+import PurchasingAIPage from './pages/purchasing-ai/PurchasingAIPage';
+import MarketplaceDiscoveryPage from './pages/marketplace-discovery/MarketplaceDiscoveryPage';
+import PriceProtectionPage from './pages/price-protection/PriceProtectionPage';
+import StockManagementPage from './pages/stock-management/StockManagementPage';
+import FulfillmentPage from './pages/fulfillment/FulfillmentPage';
+import CustomerCommunicationPage from './pages/customer-communication/CustomerCommunicationPage';
+import WarehouseManagementPage from './pages/warehouse/WarehouseManagementPage';
 
 // Simple test component
 function TestPage() {
@@ -194,6 +202,14 @@ function App() {
               <Route path="performance" element={<PerformancePage />} />
               <Route path="security" element={<SecurityPage />} />
               <Route path="integration-test" element={<IntegrationTestPage />} />
+              <Route path="sourcing-rules" element={<SourcingRulesPage />} />
+              <Route path="purchasing-ai" element={<PurchasingAIPage />} />
+              <Route path="marketplace-discovery" element={<MarketplaceDiscoveryPage />} />
+              <Route path="price-protection" element={<PriceProtectionPage />} />
+              <Route path="stock-management" element={<StockManagementPage />} />
+              <Route path="fulfillment" element={<FulfillmentPage />} />
+              <Route path="customer-communication" element={<CustomerCommunicationPage />} />
+              <Route path="warehouse" element={<WarehouseManagementPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>

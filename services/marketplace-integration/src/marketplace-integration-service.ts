@@ -3,6 +3,12 @@ import { ServiceTemplate, ServiceConfig } from '@vault/shared-middleware';
 import { z } from 'zod';
 import { MarketplaceConnectorFactory, MarketplaceType } from './connector-factory';
 import { MarketplaceCredentials, MarketplaceSettings, ProductListing, InventoryUpdate, PriceUpdate } from './marketplace-connector';
+import eco8Routes from './eco8-api-routes';
+import fulfillmentRoutes from './fulfillment-api-routes';
+import stockManagementRoutes from './stock-management-api-routes';
+import cwrVendorRoutes from './cwr-vendor-api-routes';
+import discoveryRoutes from './marketplace-discovery-api-routes';
+import priceProtectionRoutes from './price-protection-api-routes';
 
 // Validation schemas
 const MarketplaceCreateSchema = z.object({
@@ -91,6 +97,24 @@ export class MarketplaceIntegrationService extends ServiceTemplate {
     this.app.post('/api/v1/sync/pricing', (req, res) => this.syncPricing(req, res));
     this.app.post('/api/v1/sync/listings', (req, res) => this.syncListings(req, res));
     this.app.post('/api/v1/sync/orders', (req, res) => this.syncOrders(req, res));
+
+    // Eco8.co Marketplace Listing System routes
+    this.app.use('/api/v1', eco8Routes);
+
+    // Fulfillment Integration routes
+    this.app.use('/api/v1', fulfillmentRoutes);
+
+    // Stock Management routes
+    this.app.use('/api/v1', stockManagementRoutes);
+
+    // CWR Vendor Integration routes
+    this.app.use('/api/v1', cwrVendorRoutes);
+
+    // Marketplace Discovery routes
+    this.app.use('/api/v1', discoveryRoutes);
+
+    // Price Protection routes
+    this.app.use('/api/v1', priceProtectionRoutes);
   }
 
   protected getServiceDescription(): string {
