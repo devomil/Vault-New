@@ -22,6 +22,23 @@ import StockManagementPage from './pages/stock-management/StockManagementPage';
 import FulfillmentPage from './pages/fulfillment/FulfillmentPage';
 import CustomerCommunicationPage from './pages/customer-communication/CustomerCommunicationPage';
 import WarehouseManagementPage from './pages/warehouse/WarehouseManagementPage';
+import CWRVendorPage from './pages/cwr-vendor/CWRVendorPage';
+import VendorIntegrationPage from './pages/vendor-integration/VendorIntegrationPage';
+import AutomationConfigPage from './pages/automation/AutomationConfigPage';
+import AutomationDashboardPage from './pages/automation/AutomationDashboardPage';
+import AnalyticsDashboardPage from './pages/analytics/AnalyticsDashboardPage';
+import ExecutiveDashboardPage from './pages/analytics/ExecutiveDashboardPage';
+import OperationalReportsPage from './pages/analytics/OperationalReportsPage';
+import ReportBuilderPage from './pages/analytics/ReportBuilderPage';
+import CompetitiveAnalysisPage from './pages/analytics/CompetitiveAnalysisPage';
+import MarketTrendsPage from './pages/analytics/MarketTrendsPage';
+import OpportunityScoringPage from './pages/analytics/OpportunityScoringPage';
+import ProfitabilityAnalysisPage from './pages/analytics/ProfitabilityAnalysisPage';
+import CostOptimizationPage from './pages/analytics/CostOptimizationPage';
+import RevenueForecastingPage from './pages/analytics/RevenueForecastingPage';
+import SystemIntegrationPage from './pages/analytics/SystemIntegrationPage';
+import PerformanceOptimizationPage from './pages/analytics/PerformanceOptimizationPage';
+import TestingAndValidationPage from './pages/analytics/TestingAndValidationPage';
 
 // Simple test component
 function TestPage() {
@@ -206,11 +223,28 @@ function App() {
               <Route path="purchasing-ai" element={<PurchasingAIPage />} />
               <Route path="marketplace-discovery" element={<MarketplaceDiscoveryPage />} />
               <Route path="price-protection" element={<PriceProtectionPage />} />
-              <Route path="stock-management" element={<StockManagementPage />} />
-              <Route path="fulfillment" element={<FulfillmentPage />} />
-              <Route path="customer-communication" element={<CustomerCommunicationPage />} />
-              <Route path="warehouse" element={<WarehouseManagementPage />} />
-            </Route>
+                              <Route path="stock-management" element={<StockManagementPage />} />
+                <Route path="fulfillment" element={<FulfillmentPage />} />
+                <Route path="customer-communication" element={<CustomerCommunicationPage />} />
+                <Route path="warehouse" element={<WarehouseManagementPage />} />
+                <Route path="cwr-vendor" element={<CWRVendorPage />} />
+                <Route path="vendor-integration" element={<VendorIntegrationPage />} />
+                        <Route path="automation-config" element={<AutomationConfigPage />} />
+        <Route path="automation-dashboard" element={<AutomationDashboardPage />} />
+        <Route path="analytics-dashboard" element={<AnalyticsDashboardPage />} />
+        <Route path="executive-dashboard" element={<ExecutiveDashboardPage />} />
+        <Route path="operational-reports" element={<OperationalReportsPage />} />
+        <Route path="report-builder" element={<ReportBuilderPage />} />
+        <Route path="competitive-analysis" element={<CompetitiveAnalysisPage />} />
+        <Route path="market-trends" element={<MarketTrendsPage />} />
+        <Route path="opportunity-scoring" element={<OpportunityScoringPage />} />
+        <Route path="profitability-analysis" element={<ProfitabilityAnalysisPage />} />
+        <Route path="cost-optimization" element={<CostOptimizationPage />} />
+        <Route path="revenue-forecasting" element={<RevenueForecastingPage />} />
+        <Route path="system-integration" element={<SystemIntegrationPage />} />
+        <Route path="performance-optimization" element={<PerformanceOptimizationPage />} />
+        <Route path="testing-validation" element={<TestingAndValidationPage />} />
+      </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </AuthProvider>
