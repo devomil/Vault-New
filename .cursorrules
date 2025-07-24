@@ -1,0 +1,64 @@
+# .cursorrules
+
+# Core Documentation References
+Always use these files as authoritative sources when reasoning about or generating code:
+- @Docs README.md
+- @Docs phase6-checklist.md
+- @Docs project-reference.json
+- @Docs shared/database/README.md
+
+# Task Management and Progress Tracking
+When implementing or completing a task:
+- Mark the corresponding checklist item in phase6-checklist.md as completed.
+- If a step involves the database, confirm shared/database/README.md and setup-db.ps1 are aligned.
+- For configuration or structure updates, update or reference:
+  - package.json
+  - tsconfig.json
+  - jest.config.js
+  - docker-compose.yml
+  - shared/types/
+  - shared/database/
+
+# Communication Style
+- Be concise and cite which checklist item or doc section a change corresponds to.
+- If a change doesn't align with current docs or checklists, suggest creating a new entry.
+
+# Current Project Status
+- Phase 1: Foundation ✅ Complete
+- Phase 2: Core Services ✅ Complete (4/4 weeks)
+  - Week 5: Product Intelligence Service ✅ Complete (7 tests passing)
+  - Week 6: Marketplace Integration Service ✅ Complete (21 tests passing, Amazon SP-API OAuth 2.0 integration)
+  - Week 7: Vendor Integration Service ✅ Complete (27 tests passing)
+  - Week 8: Order Processing Service ✅ Complete (25 tests passing)
+  - Pricing Engine Service ✅ Complete (17 tests passing, input validation implemented)
+- Phase 3: Advanced Features ✅ Complete (4/4 weeks)
+  - Week 9: Analytics Engine Service ✅ Complete (15 tests passing)
+  - Week 10: Notification Service ✅ Complete (12 tests passing)
+  - Week 11: Performance Optimization Service ✅ Complete (34 tests passing)
+  - Week 12: Security & Compliance Service ✅ Complete (42 tests passing)
+- Phase 4: Production Readiness & Deployment ✅ Complete (4/4 weeks)
+  - Week 13: Production Deployment Pipeline ✅ Complete
+  - Week 14: Monitoring & Alerting Systems ✅ Complete
+  - Week 15: Security Hardening & Compliance ✅ Complete
+  - Week 16: CI/CD & Integration Testing ✅ Complete
+- Phase 5: Integration & UI Development ✅ Complete (4/4 weeks)
+  - Week 17: Core UI Framework & Authentication ✅ Complete
+  - Week 18: Dashboard & Core Features ✅ Complete
+  - Week 19: Marketplace & Vendor Integration ✅ Complete
+  - Week 20: Advanced Features & Polish ✅ Complete
+- Phase 6A: Real Data Integration ✅ Complete (4/4 weeks)
+  - Week 21: Real Marketplace Integration ✅ Complete
+  - Week 22: Real Vendor Integration ✅ Complete
+  - Week 23: Real Order Processing & Inventory ✅ Complete (Amazon SP-API OAuth 2.0 working)
+  - Week 24: Eco8.co Marketplace Listing System ✅ Complete
+    - Master Product Catalog & Vendor Configuration ✅ Complete
+    - Marketplace Discovery Engine (Amazon SP-API, Walmart, eBay) ✅ Complete
+    - User-Configurable Sourcing Rules & Vendor Overlap Management ✅ Complete
+    - Purchasing AI System (Warehouse vs. Dropship Decisions) ✅ Complete
+    - Automated Listing & Inventory Management (3x Daily Vendor Sync) ✅ Complete
+    - Opportunity Scoring & Multi-factor Analysis ✅ Complete
+  - Phase 6A Management Interfaces ✅ Complete
+    - Stock Management Dashboard ✅ Complete
+    - Fulfillment Interface ✅ Complete
+    - Customer Communication Interface ✅ Complete
+    - Warehouse Management Interface ✅ Complete
