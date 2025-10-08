@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vault Modernization - Advanced Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .status-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-active { background-color: #10b981; }
+        .status-syncing { background-color: #f59e0b; }
+        .status-error { background-color: #ef4444; }
+        .status-inactive { background-color: #6b7280; }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center py-6">
+                <div class="flex items-center">
+                    <i class="fas fa-ship text-3xl mr-3"></i>
+                    <div>
+                        <h1 class="text-2xl font-bold">Vault Modernization</h1>
+                        <p class="text-blue-100">Advanced Analytics & Integration Platform</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="text-right">
+                        <p class="text-sm text-blue-100">Eco8 Real Data Environment</p>
+                        <p class="text-xs text-blue-200">29,328 CWR Products • Amazon SP-API Active</p>
+                    </div>
+                    <button id="refreshBtn" class="bg-white bg-opacity-20 hover:bg-opacity-30 px-4 py-2 rounded-lg transition-all">
+                        <i class="fas fa-sync-alt mr-2"></i>Refresh
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Revenue</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalRevenue">$0</p>
+                        <p class="text-sm text-green-600" id="revenueChange">+0%</p>
+                    </div>
+                    <div class="bg-green-100 p-3 rounded-full">
+                        <i class="fas fa-dollar-sign text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Total Orders</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalOrders">0</p>
+                        <p class="text-sm text-blue-600" id="ordersChange">+0%</p>
+                    </div>
+                    <div class="bg-blue-100 p-3 rounded-full">
+                        <i class="fas fa-shopping-cart text-blue-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">CWR Products</p>
+                        <p class="text-2xl font-bold text-gray-900" id="totalProducts">0</p>
+                        <p class="text-sm text-purple-600" id="productsStatus">Syncing</p>
+                    </div>
+                    <div class="bg-purple-100 p-3 rounded-full">
+                        <i class="fas fa-boxes text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">Amazon Orders</p>
+                        <p class="text-2xl font-bold text-gray-900" id="amazonOrders">0</p>
+                        <p class="text-sm text-orange-600" id="amazonStatus">Active</p>
+                    </div>
+                    <div class="bg-orange-100 p-3 rounded-full">
+                        <i class="fab fa-amazon text-orange-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Revenue Chart -->
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Revenue Trends</h3>
+                <canvas id="revenueChart" width="400" height="200"></canvas>
+            </div>
+
+            <!-- Product Categories -->
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Product Categories</h3>
+                <canvas id="categoryChart" width="400" height="200"></canvas>
+            </div>
+        </div>
+
+        <!-- Integration Status -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- CWR Integration -->
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">CWR Vendor Integration</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Status</span>
+                        <span class="status-indicator status-active" id="cwrStatus"></span>
+                        <span class="text-sm font-medium" id="cwrStatusText">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Last Sync</span>
+                        <span class="text-sm font-medium" id="cwrLastSync">Loading...</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Products Processed</span>
+                        <span class="text-sm font-medium" id="cwrProductsProcessed">0</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Next Sync</span>
+                        <span class="text-sm font-medium" id="cwrNextSync">Loading...</span>
+                    </div>
+                </div>
+                <button id="syncCwrBtn" class="w-full mt-4 bg-blue-600 hover:bg-blue-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    <i class="fas fa-sync-alt mr-2"></i>Trigger CWR Sync
+                </button>
+            </div>
+
+            <!-- Amazon Integration -->
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Amazon SP-API Integration</h3>
+                <div class="space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Status</span>
+                        <span class="status-indicator status-active" id="amazonStatusIndicator"></span>
+                        <span class="text-sm font-medium" id="amazonStatusText">Active</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Authentication</span>
+                        <span class="text-sm font-medium" id="amazonAuth">Loading...</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Marketplaces</span>
+                        <span class="text-sm font-medium" id="amazonMarketplaces">0</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-600">Last Sync</span>
+                        <span class="text-sm font-medium" id="amazonLastSync">Loading...</span>
+                    </div>
+                </div>
+                <button id="testAmazonBtn" class="w-full mt-4 bg-orange-600 hover:bg-orange-700 text-white py-2 px-4 rounded-lg transition-colors">
+                    <i class="fab fa-amazon mr-2"></i>Test Amazon API
+                </button>
+            </div>
+        </div>
+
+        <!-- Recent Data Tables -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Recent Products -->
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent CWR Products</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">SKU</th>
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Name</th>
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Price</th>
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Stock</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentProductsTable">
+                            <tr><td colspan="4" class="text-center py-4 text-gray-500">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Recent Orders -->
+            <div class="bg-white rounded-lg shadow card-hover p-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Recent Amazon Orders</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full">
+                        <thead>
+                            <tr class="border-b">
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Order ID</th>
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Status</th>
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Total</th>
+                                <th class="text-left py-2 text-sm font-medium text-gray-600">Date</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentOrdersTable">
+                            <tr><td colspan="4" class="text-center py-4 text-gray-500">Loading...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center">
+                <p class="text-gray-400">&copy; 2024 Vault Modernization Team. All rights reserved.</p>
+                <p class="text-sm text-gray-500 mt-2">Real Data Environment • CWR Marine Integration • Amazon SP-API</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Global variables
+        let revenueChart, categoryChart;
+
+        // Initialize dashboard
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeCharts();
+            loadDashboardData();
+            setupEventListeners();
+            
+            // Auto-refresh every 30 seconds
+            setInterval(loadDashboardData, 30000);
+        });
+
+        // Initialize charts
+        function initializeCharts() {
+            // Revenue Chart
+            const revenueCtx = document.getElementById('revenueChart').getContext('2d');
+            revenueChart = new Chart(revenueCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+                    datasets: [{
+                        label: 'Revenue',
+                        data: [12000, 19000, 15000, 25000, 22000, 30000],
+                        borderColor: 'rgb(59, 130, 246)',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+
+            // Category Chart
+            const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+            categoryChart = new Chart(categoryCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Electronics', 'Hardware', 'Safety', 'Navigation', 'Communication'],
+                    datasets: [{
+                        data: [30, 25, 20, 15, 10],
+                        backgroundColor: [
+                            'rgb(59, 130, 246)',
+                            'rgb(16, 185, 129)',
+                            'rgb(245, 158, 11)',
+                            'rgb(139, 92, 246)',
+                            'rgb(236, 72, 153)'
+                        ]
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        }
+                    }
+                }
+            });
+        }
+
+        // Load dashboard data
+        async function loadDashboardData() {
+            try {
+                // Load analytics data
+                const analyticsResponse = await fetch('/api/analytics/dashboard');
+                const analyticsData = await analyticsResponse.json();
+                
+                if (analyticsData.success) {
+                    updateKPICards(analyticsData.data);
+                    updateIntegrationStatus(analyticsData.data);
+                }
+
+                // Load CWR products
+                const productsResponse = await fetch('/api/products?limit=5');
+                const productsData = await productsResponse.json();
+                
+                if (productsData.success) {
+                    updateRecentProducts(productsData.data);
+                }
+
+                // Load Amazon orders
+                const ordersResponse = await fetch('/api/amazon/orders');
+                const ordersData = await ordersResponse.json();
+                
+                if (ordersData.success) {
+                    updateRecentOrders(ordersData.data);
+                }
+
+                // Load sync status
+                const syncResponse = await fetch('/api/sync/status');
+                const syncData = await syncResponse.json();
+                
+                if (syncData.success) {
+                    updateSyncStatus(syncData.data);
+                }
+
+            } catch (error) {
+                console.error('Error loading dashboard data:', error);
+            }
+        }
+
+        // Update KPI cards
+        function updateKPICards(data) {
+            document.getElementById('totalRevenue').textContent = `$${data.revenue.thisMonth.toLocaleString()}`;
+            document.getElementById('revenueChange').textContent = `+${data.revenue.growth}%`;
+            document.getElementById('totalOrders').textContent = data.orders.thisMonth.toLocaleString();
+            document.getElementById('ordersChange').textContent = `+${data.orders.growth}%`;
+            document.getElementById('totalProducts').textContent = data.products.total.toLocaleString();
+            document.getElementById('amazonOrders').textContent = data.orders.today;
+        }
+
+        // Update integration status
+        function updateIntegrationStatus(data) {
+            // CWR Status
+            const cwrStatus = data.integrations.cwr;
+            document.getElementById('cwrStatusText').textContent = cwrStatus.status;
+            document.getElementById('cwrLastSync').textContent = new Date(cwrStatus.lastSync).toLocaleString();
+            document.getElementById('cwrProductsProcessed').textContent = cwrStatus.productsProcessed.toLocaleString();
+            document.getElementById('cwrNextSync').textContent = new Date(cwrStatus.nextSync).toLocaleString();
+            
+            // Amazon Status
+            const amazonStatus = data.integrations.amazon;
+            document.getElementById('amazonStatusText').textContent = amazonStatus.status;
+            document.getElementById('amazonAuth').textContent = amazonStatus.authenticated ? 'Authenticated' : 'Not Authenticated';
+            document.getElementById('amazonMarketplaces').textContent = amazonStatus.marketplaces;
+            document.getElementById('amazonLastSync').textContent = new Date(amazonStatus.lastSync).toLocaleString();
+        }
+
+        // Update recent products table
+        function updateRecentProducts(products) {
+            const tbody = document.getElementById('recentProductsTable');
+            tbody.innerHTML = '';
+            
+            products.forEach(product => {
+                const row = document.createElement('tr');
+                row.className = 'border-b';
+                row.innerHTML = `
+                    <td class="py-2 text-sm">${product.sku}</td>
+                    <td class="py-2 text-sm">${product.name}</td>
+                    <td class="py-2 text-sm">$${product.price}</td>
+                    <td class="py-2 text-sm">${product.quantity}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update recent orders table
+        function updateRecentOrders(orders) {
+            const tbody = document.getElementById('recentOrdersTable');
+            tbody.innerHTML = '';
+            
+            if (orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="text-center py-4 text-gray-500">No recent orders</td></tr>';
+                return;
+            }
+            
+            orders.slice(0, 5).forEach(order => {
+                const row = document.createElement('tr');
+                row.className = 'border-b';
+                row.innerHTML = `
+                    <td class="py-2 text-sm">${order.AmazonOrderId || 'N/A'}</td>
+                    <td class="py-2 text-sm">${order.OrderStatus || 'N/A'}</td>
+                    <td class="py-2 text-sm">$${order.OrderTotal?.Amount || '0'}</td>
+                    <td class="py-2 text-sm">${new Date(order.PurchaseDate).toLocaleDateString()}</td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+
+        // Update sync status
+        function updateSyncStatus(data) {
+            // Update status indicators
+            const cwrStatusEl = document.getElementById('cwrStatus');
+            const amazonStatusEl = document.getElementById('amazonStatusIndicator');
+            
+            cwrStatusEl.className = `status-indicator status-${data.cwr.status}`;
+            amazonStatusEl.className = `status-indicator status-${data.amazon.status}`;
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            document.getElementById('refreshBtn').addEventListener('click', loadDashboardData);
+            
+            document.getElementById('syncCwrBtn').addEventListener('click', async function() {
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Syncing...';
+                
+                try {
+                    const response = await fetch('/api/sync/cwr', { method: 'POST' });
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('CWR sync completed successfully!');
+                        loadDashboardData();
+                    } else {
+                        alert('CWR sync failed: ' + result.error);
+                    }
+                } catch (error) {
+                    alert('Error triggering CWR sync: ' + error.message);
+                } finally {
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fas fa-sync-alt mr-2"></i>Trigger CWR Sync';
+                }
+            });
+            
+            document.getElementById('testAmazonBtn').addEventListener('click', async function() {
+                this.disabled = true;
+                this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Testing...';
+                
+                try {
+                    const response = await fetch('/api/amazon/status');
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        alert('Amazon API test successful! Status: ' + result.data.status);
+                        loadDashboardData();
+                    } else {
+                        alert('Amazon API test failed: ' + result.error);
+                    }
+                } catch (error) {
+                    alert('Error testing Amazon API: ' + error.message);
+                } finally {
+                    this.disabled = false;
+                    this.innerHTML = '<i class="fab fa-amazon mr-2"></i>Test Amazon API';
+                }
+            });
+        }
+    </script>
+</body>
+</html>

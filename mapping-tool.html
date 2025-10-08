@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CWR & Vendor Mapping Tool</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .vendor-card {
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .vendor-card:hover {
+            border-color: #007bff;
+            box-shadow: 0 4px 15px rgba(0,123,255,0.1);
+        }
+        .vendor-card.selected {
+            border-color: #007bff;
+            background-color: #f8f9ff;
+        }
+        .vendor-name {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .vendor-type {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+        }
+        .accuracy-score {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .score {
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .score.high { color: #28a745; }
+        .score.medium { color: #ffc107; }
+        .score.low { color: #dc3545; }
+        .mapping-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        .mapping-table th,
+        .mapping-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        .mapping-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+        }
+        .status {
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: 500;
+        }
+        .status.mapped { background-color: #d4edda; color: #155724; }
+        .status.review { background-color: #fff3cd; color: #856404; }
+        .status.missing { background-color: #f8d7da; color: #721c24; }
+        .status.error { background-color: #f8d7da; color: #721c24; }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #666;
+        }
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #dc3545;
+        }
+        .sample-data {
+            background-color: #f8f9fa;
+            border-radius: 4px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 0.9em;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>CWR & Vendor Mapping Tool</h1>
+        
+        <div id="loading" class="loading">
+            Loading mapping tool...
+        </div>
+        
+        <div id="error" class="error" style="display: none;">
+            Error loading mapping tool. Please try again.
+        </div>
+        
+        <div id="content" style="display: none;">
+            <div id="vendor-selection"></div>
+            <div id="mapping-details"></div>
+        </div>
+    </div>
+
+    <script>
+        let vendors = [];
+        let selectedVendor = null;
+        let sampleData = {};
+
+        async function loadVendors() {
+            try {
+                const response = await fetch('/api/mapping/vendors');
+                const result = await response.json();
+                
+                if (result.success) {
+                    vendors = result.data;
+                    renderVendorSelection();
+                    if (vendors.length > 0) {
+                        selectVendor(vendors[0]);
+                    }
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('content').style.display = 'block';
+                } else {
+                    throw new Error(result.error || 'Failed to load vendors');
+                }
+            } catch (error) {
+                console.error('Error loading vendors:', error);
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+            }
+        }
+
+        function renderVendorSelection() {
+            const container = document.getElementById('vendor-selection');
+            container.innerHTML = '<h2>Select Vendor</h2>';
+            
+            vendors.forEach(vendor => {
+                const card = document.createElement('div');
+                card.className = 'vendor-card';
+                if (selectedVendor && selectedVendor.vendorId === vendor.vendorId) {
+                    card.classList.add('selected');
+                }
+                
+                const scoreClass = vendor.accuracyScore.accuracyScore >= 90 ? 'high' : 
+                                 vendor.accuracyScore.accuracyScore >= 70 ? 'medium' : 'low';
+                
+                card.innerHTML = `
+                    <div class="vendor-name">${vendor.vendorName}</div>
+                    <div class="vendor-type">${vendor.vendorType.toUpperCase()}</div>
+                    <div class="accuracy-score">
+                        <span>Accuracy Score:</span>
+                        <span class="score ${scoreClass}">${vendor.accuracyScore.accuracyScore}%</span>
+                    </div>
+                    <div style="font-size: 0.8em; color: #666; margin-top: 5px;">
+                        ${vendor.accuracyScore.mappedFields}/${vendor.accuracyScore.totalFields} fields mapped
+                    </div>
+                `;
+                
+                card.onclick = () => selectVendor(vendor);
+                container.appendChild(card);
+            });
+        }
+
+        async function selectVendor(vendor) {
+            selectedVendor = vendor;
+            renderVendorSelection();
+            await loadSampleData(vendor.vendorId);
+            renderMappingDetails();
+        }
+
+        async function loadSampleData(vendorId) {
+            try {
+                const response = await fetch(`/api/mapping/vendors/${vendorId}/sample`);
+                const result = await response.json();
+                
+                if (result.success) {
+                    sampleData = result.data;
+                } else {
+                    console.error('Failed to load sample data:', result.error);
+                }
+            } catch (error) {
+                console.error('Error loading sample data:', error);
+            }
+        }
+
+        function renderMappingDetails() {
+            if (!selectedVendor) return;
+            
+            const container = document.getElementById('mapping-details');
+            container.innerHTML = `
+                <h2>Field Mapping Configuration</h2>
+                <table class="mapping-table">
+                    <thead>
+                        <tr>
+                            <th>Vendor Field</th>
+                            <th>Master Field</th>
+                            <th>Status</th>
+                            <th>Sample Data</th>
+                            <th>Description</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${selectedVendor.fieldMappings.map(mapping => `
+                            <tr>
+                                <td>${mapping.vendorField}</td>
+                                <td>${mapping.masterField}</td>
+                                <td><span class="status ${mapping.status}">${mapping.status}</span></td>
+                                <td>${sampleData[mapping.vendorField] || 'N/A'}</td>
+                                <td>${mapping.description}</td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                
+                <h3>Sample Data Preview</h3>
+                <div class="sample-data">${JSON.stringify(sampleData, null, 2)}</div>
+            `;
+        }
+
+        // Load vendors on page load
+        loadVendors();
+    </script>
+</body>
+</html>
