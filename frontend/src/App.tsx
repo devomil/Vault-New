@@ -39,6 +39,7 @@ import RevenueForecastingPage from './pages/analytics/RevenueForecastingPage';
 import SystemIntegrationPage from './pages/analytics/SystemIntegrationPage';
 import PerformanceOptimizationPage from './pages/analytics/PerformanceOptimizationPage';
 import TestingAndValidationPage from './pages/analytics/TestingAndValidationPage';
+import MappingToolPage from './pages/mapping/MappingToolPage';
 
 // Simple test component
 function TestPage() {
@@ -229,6 +230,7 @@ function App() {
                 <Route path="warehouse" element={<WarehouseManagementPage />} />
                 <Route path="cwr-vendor" element={<CWRVendorPage />} />
                 <Route path="vendor-integration" element={<VendorIntegrationPage />} />
+                <Route path="mapping" element={<MappingToolPage />} />
                         <Route path="automation-config" element={<AutomationConfigPage />} />
         <Route path="automation-dashboard" element={<AutomationDashboardPage />} />
         <Route path="analytics-dashboard" element={<AnalyticsDashboardPage />} />
